@@ -34,8 +34,7 @@ import java.util.Arrays;
     title = "Encrypt a file with AES-256",
     description = """
         Encrypts a file using AES-256-GCM (authenticated, recommended for new data) or AES-256-CBC (unauthenticated, for OpenSSL `enc` interoperability only).
-        The cipher mode is selected by `keyDerivation`: `ARGON2ID` (recommended where supported), `PBKDF2_SHA512`, and `SCRYPT` use authenticated AES-256-GCM with the KESTRAENC format, while the default `PBKDF2_SHA256` uses unauthenticated AES-256-CBC (`openssl enc -aes-256-cbc -pbkdf2`).
-        PBKDF2 uses a minimum of 100000 iterations and defaults to 600000."""
+        The cipher mode is selected by `keyDerivation`: `ARGON2ID` (recommended unless `openssl` must read the file), `PBKDF2_SHA512`, and `SCRYPT` use authenticated AES-256-GCM with the KESTRAENC format, while the default `PBKDF2_SHA256` uses unauthenticated AES-256-CBC (`openssl enc -aes-256-cbc -pbkdf2 -iter 600000`, where `-iter` must be at least 100000 and equal `iterations`)."""
 )
 @Plugin(
     examples = {
@@ -125,9 +124,11 @@ public class FileEncrypt extends AbstractFileCrypt implements RunnableTask<FileE
         title = "Key derivation function",
         description = """
             Selects the key derivation function and AES-256 cipher mode.
-            - `ARGON2ID` (recommended where supported), `PBKDF2_SHA512`, `SCRYPT`: use authenticated AES-256-GCM (KESTRAENC format) and are recommended for all new data.
-            - `PBKDF2_SHA256` (default): uses AES-256-CBC, which is NOT authenticated and exists only for `openssl enc` interoperability (`openssl enc -aes-256-cbc -pbkdf2`, because `openssl enc` cannot decrypt GCM output).
-            PBKDF2 enforces a minimum of 100000 iterations and defaults to 600000; prefer `ARGON2ID` over PBKDF2 where supported."""
+
+            - `ARGON2ID` (recommended unless `openssl` must read the file), `PBKDF2_SHA512`, `SCRYPT`: use authenticated AES-256-GCM (KESTRAENC format) and are recommended for all new data.
+            - `PBKDF2_SHA256` (default): uses AES-256-CBC, which is NOT authenticated. It exists only for `openssl enc` interoperability, because `openssl enc` cannot decrypt GCM output. To decrypt with openssl, use `openssl enc -aes-256-cbc -pbkdf2 -iter 600000`, where `-iter` must be at least 100000 and equal `iterations`.
+
+            PBKDF2 enforces a minimum of 100000 iterations and defaults to 600000."""
     )
     @Builder.Default
     @PluginProperty(group = "advanced")

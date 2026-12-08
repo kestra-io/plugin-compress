@@ -35,8 +35,8 @@ import java.util.Arrays;
 @Schema(
     title = "Decrypt a file encrypted with AES-256",
     description = """
-        Detects the file format automatically: authenticated AES-256-GCM (KESTRAENC format produced by `ARGON2ID`, `PBKDF2_SHA512`, or `SCRYPT`) or unauthenticated AES-256-CBC (OpenSSL `Salted__` format produced by `PBKDF2_SHA256` or `openssl enc -aes-256-cbc -pbkdf2`).
-        For KESTRAENC files, KDF parameters are read from the file header. For OpenSSL CBC files, `iterations` must match the value used at encrypt time (min 100000, default 600000)."""
+        Detects the file format automatically: authenticated AES-256-GCM (KESTRAENC format produced by `ARGON2ID`, `PBKDF2_SHA512`, or `SCRYPT`) or unauthenticated AES-256-CBC (OpenSSL `Salted__` format produced by `PBKDF2_SHA256` or `openssl enc -aes-256-cbc -pbkdf2 -iter 600000`).
+        For KESTRAENC files, KDF parameters are read from the file header. For OpenSSL CBC files, `iterations` must match the value used at encrypt time, and OpenSSL `-iter` must be at least 100000 and equal `iterations`."""
 )
 @Plugin(
     examples = {
