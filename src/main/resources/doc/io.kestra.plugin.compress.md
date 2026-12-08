@@ -12,6 +12,11 @@ Compress, decompress, archive, extract, encrypt, and decrypt files from Kestra f
 
 `FileDecompress` decompresses a single file — set `from` and `compression`. Supports all algorithms including the decode-only ones.
 
-`FileEncrypt` encrypts a file with AES-256 — set `from` (a `kestra://` URI) and `password` (required; store it as a [secret](https://kestra.io/docs/concepts/secret)). The default `keyDerivation` (`PBKDF2_SHA256`) produces OpenSSL-compatible AES-256-CBC output (`openssl enc -aes-256-cbc -pbkdf2`); `PBKDF2_SHA512`, `ARGON2ID`, and `SCRYPT` use authenticated AES-256-GCM with a self-describing KESTRAENC file format. Tune the cost with `iterations` (PBKDF2), `argon2TimeCost`/`memory`/`parallelism` (Argon2id), or `memory`/`parallelism` (Scrypt).
+`FileEncrypt` encrypts a file with AES-256 — set `from` (a `kestra://` URI) and `password` (required; store it as a [secret](https://kestra.io/docs/concepts/secret)). Choose `keyDerivation` based on your compatibility and security needs:
 
-`FileDecrypt` decrypts a file produced by `FileEncrypt` — set `from` and `password`. The file format (OpenSSL or KESTRAENC) is detected automatically; for OpenSSL files, set `iterations` to match the value used at encrypt time.
+- **AES-256-GCM (`ARGON2ID`, `PBKDF2_SHA512`, `SCRYPT`)**: authenticated encryption with integrity protection using the KESTRAENC file format. Recommended for all new data, with `ARGON2ID` preferred over PBKDF2 where supported.
+- **AES-256-CBC (`PBKDF2_SHA256`, default)**: unauthenticated encryption provided only for `openssl enc -aes-256-cbc -pbkdf2` interoperability (`openssl enc` cannot decrypt GCM output).
+
+PBKDF2 enforces a minimum of 100000 `iterations` and defaults to 600000; tune Argon2id with `argon2TimeCost`/`memory`/`parallelism` or Scrypt with `memory`/`parallelism`.
+
+`FileDecrypt` decrypts a file produced by `FileEncrypt` — set `from` and `password`. The file format (OpenSSL AES-CBC or KESTRAENC AES-GCM) is detected automatically; for OpenSSL files, set `iterations` to match the value used at encrypt time.
