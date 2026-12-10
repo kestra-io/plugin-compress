@@ -69,8 +69,8 @@ abstract class AbstractFileCrypt extends Task {
     @Schema(
         title = "PBKDF2 iteration count",
         description = """
-            PBKDF2 number of hashing rounds (min 100000, default 600000).
-            Used only by PBKDF2_SHA256 and PBKDF2_SHA512.
+            PBKDF2 number of hashing rounds (minimum 100000, default 600000).
+            Used only by PBKDF2_SHA256 and PBKDF2_SHA512. ARGON2ID is recommended over PBKDF2 unless openssl must read the file.
             Ignored for Argon2id (use argon2TimeCost), Scrypt (uses memory only),
             and when decrypting KESTRAENC files (read from the file header)."""
     )
