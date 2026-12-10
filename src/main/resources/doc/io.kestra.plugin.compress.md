@@ -12,11 +12,11 @@ Compress, decompress, archive, extract, encrypt, and decrypt files from Kestra f
 
 `FileDecompress` decompresses a single file — set `from` and `compression`. Supports all algorithms including the decode-only ones.
 
-`FileEncrypt` encrypts a file with AES-256: set `from` (a `kestra://` URI) and `password` (required; store it as a [secret](https://kestra.io/docs/concepts/secret)). Choose `keyDerivation` based on your compatibility and security needs:
+`FileEncrypt` encrypts a file with AES-256: set `from` (a `kestra://` URI) and `password` (required, store it as a [secret](https://kestra.io/docs/concepts/secret)). Choose `keyDerivation` based on your compatibility and security needs:
 
 - **AES-256-GCM (`ARGON2ID`, `PBKDF2_SHA512`, `SCRYPT`)**: authenticated encryption with integrity protection using the KESTRAENC file format. Recommended for all new data, with `ARGON2ID` recommended over PBKDF2 unless `openssl` must read the file.
 - **AES-256-CBC (`PBKDF2_SHA256`, default)**: unauthenticated encryption provided only for `openssl enc` interoperability, because `openssl enc` cannot decrypt GCM output. Use `openssl enc -aes-256-cbc -pbkdf2 -iter 600000`, where `-iter` must be at least 100000 and equal `iterations`.
 
 PBKDF2 enforces a minimum of 100000 `iterations` and defaults to 600000. Tune Argon2id with `argon2TimeCost`/`memory`/`parallelism` or Scrypt with `memory`/`parallelism`.
 
-`FileDecrypt` decrypts a file produced by `FileEncrypt`: set `from` and `password`. The file format (OpenSSL AES-CBC or KESTRAENC AES-GCM) is detected automatically; for OpenSSL files, set `iterations` to match the value used at encrypt time.
+`FileDecrypt` decrypts a file produced by `FileEncrypt`: set `from` and `password`. The file format (OpenSSL AES-CBC or KESTRAENC AES-GCM) is detected automatically. For OpenSSL files, set `iterations` to match the value used at encrypt time.
