@@ -226,7 +226,7 @@ public class ArchiveCompress extends AbstractArchive implements RunnableTask<Arc
                     for (Map.Entry<String, Object> current : map.entrySet()) {
 
                         // temp file and path
-                        String finalPath = runContext.render(current.getKey());
+                        String finalPath = current.getKey();
                         if (writtenNames.contains(finalPath)) {
                             throw new IllegalArgumentException("Duplicate archive entry `" + finalPath + "`: it is already added by `fromDirectory`");
                         }
@@ -234,9 +234,9 @@ public class ArchiveCompress extends AbstractArchive implements RunnableTask<Arc
                         new File(tempFile.getParent()).mkdirs();
 
                         // write to temp file
-                        String render = runContext.render(current.getValue().toString());
+                        String uri = current.getValue().toString();
                         OutputStream fileOutputStream = new BufferedOutputStream(new FileOutputStream(tempFile));
-                        InputStream inputStream = URIFetcher.of(URI.create(render)).fetch(runContext);
+                        InputStream inputStream = URIFetcher.of(URI.create(uri)).fetch(runContext);
 
                         IOUtils.copy(inputStream, fileOutputStream);
                         fileOutputStream.flush();
